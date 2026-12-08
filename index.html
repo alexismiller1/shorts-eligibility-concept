@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts Revenue Status: Concept Prototype</title>
+<style>
+  :root{
+    --text:#0f0f0f; --muted:#606060; --line:#e5e5e5; --bg:#fff; --soft:#f2f2f2;
+    --blue:#065fd4; --green:#137333; --greenbg:#e6f4ea; --amber:#8a4b00; --amberbg:#fef3d6;
+    --red:#b3261e; --redbg:#fce8e6; --new:#7c4dff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text);background:var(--bg);font-size:14px}
+  button{font-family:inherit}
+  /* prototype controls */
+  .proto{position:sticky;top:0;z-index:20;background:#1f1b2e;color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px}
+  .proto b{font-weight:600}
+  .proto .note{opacity:.75}
+  .seg{display:inline-flex;background:#352f4a;border-radius:8px;padding:2px}
+  .seg button{background:none;border:0;color:#ddd;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+  .seg button.on{background:#fff;color:#1f1b2e;font-weight:600}
+  .proto label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+  /* app chrome */
+  .top{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff}
+  .wordmark{font-size:22px;font-weight:600;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+  .pill-concept{font-size:11px;font-weight:600;color:var(--new);border:1px solid var(--new);border-radius:10px;padding:1px 7px;letter-spacing:0}
+  .top .sp{flex:1}
+  .icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
+  .chip-btn{border:1px solid var(--line);border-radius:18px;padding:7px 14px;background:#fff;font-size:14px;display:flex;gap:6px;align-items:center}
+  .avatar-sm{width:32px;height:32px;border-radius:50%;background:#3d5afe;color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+  .layout{display:flex;min-height:calc(100vh - 104px)}
+  nav{width:250px;flex:none;padding:20px 12px;border-right:1px solid var(--line)}
+  .chan{text-align:center;margin-bottom:22px}
+  .avatar-lg{width:112px;height:112px;border-radius:50%;background:linear-gradient(135deg,#3d5afe,#00bfa5);margin:0 auto 10px;display:grid;place-items:center;color:#fff;font-size:36px;font-weight:700}
+  .chan .t{font-weight:500}
+  .chan .n{color:var(--muted);font-size:13px}
+  .nav-item{display:flex;align-items:center;gap:20px;padding:11px 16px;border-radius:10px;cursor:pointer;color:var(--text);font-size:15px}
+  .nav-item:hover{background:var(--soft)}
+  .nav-item.on{background:var(--soft);font-weight:500}
+  .nav-item svg{width:22px;height:22px;flex:none}
+  main{flex:1;padding:28px 40px 80px;max-width:1060px}
+  h1{font-size:34px;margin:0 0 22px;font-weight:600;letter-spacing:-.5px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px;position:relative}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .row{display:flex;justify-content:space-between;align-items:baseline}
+  .bar{height:6px;background:#e5e5e5;border-radius:3px;margin:8px 0 6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#0f0f0f;border-radius:3px}
+  .info{display:inline-grid;place-items:center;width:16px;height:16px;border:1.5px solid #0f0f0f;border-radius:50%;font-size:10px;font-weight:700;margin-left:6px;vertical-align:-2px}
+  /* module */
+  .banner{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:14px 18px;margin:0 0 18px;font-size:14.5px}
+  .module h2{font-size:20px;margin:0;font-weight:600}
+  .status{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:6px 12px;border-radius:16px}
+  .status .dot{width:8px;height:8px;border-radius:50%}
+  .s-track{background:var(--greenbg);color:var(--green)} .s-track .dot{background:var(--green)}
+  .s-risk{background:var(--amberbg);color:var(--amber)} .s-risk .dot{background:#e8a200}
+  .s-below{background:var(--redbg);color:var(--red)} .s-below .dot{background:var(--red)}
+  .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .summary{font-size:16px;margin:10px 0 4px;line-height:1.45}
+  .sec{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+  .sec h3{font-size:15px;margin:0 0 12px;font-weight:600}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .tile.key{border-color:#0f0f0f;border-width:1.5px}
+  .tile .lab{font-size:13px;color:var(--muted);font-weight:500}
+  .tile .num{font-size:26px;font-weight:600;margin:4px 0}
+  .tile .def{font-size:12.5px;color:var(--muted);line-height:1.4}
+  .tag{display:inline-block;font-size:11px;font-weight:600;background:#0f0f0f;color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  details{margin-top:12px}
+  summary{cursor:pointer;color:var(--blue);font-weight:500;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:"▸ ";color:var(--muted)}
+  details[open] summary:before{content:"▾ "}
+  .excl{margin:10px 0 0;padding:0;list-style:none}
+  .excl li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .chart-wrap{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .proj-line{font-size:15px;margin:0 0 10px}
+  .proj-line strong{font-weight:600}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend span:before{content:"";display:inline-block;width:14px;height:0;border-top:2px solid #0f0f0f;margin-right:6px;vertical-align:3px}
+  .legend .l2:before{border-top-style:dashed}
+  .legend .l3:before{border-top-color:#b3261e}
+  .disclaimer{font-size:12px;color:var(--muted);margin-top:8px}
+  .worth{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .range{font-size:26px;font-weight:600}
+  a{color:var(--blue);text-decoration:none;cursor:pointer}
+  a:hover{text-decoration:underline}
+  .opps{display:grid;gap:10px}
+  .opp{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .opp .rank{width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}
+  .opp .body{flex:1}
+  .opp .t{font-weight:600;margin-bottom:3px}
+  .opp .d{font-size:13px;color:var(--muted);line-height:1.4}
+  .elig{font-size:11.5px;font-weight:600;color:var(--green);background:var(--greenbg);border-radius:4px;padding:1px 6px;margin-left:6px}
+  .unk{color:var(--muted);background:var(--soft)}
+  .cta{background:#0f0f0f;color:#fff;border:0;border-radius:18px;padding:8px 16px;font-weight:500;cursor:pointer;white-space:nowrap;font-size:13px}
+  .cta.sec2{background:var(--soft);color:var(--text)}
+  .rule{font-size:12px;color:var(--muted);margin-top:10px}
+  .acc{border:1px solid var(--line);border-radius:14px;margin-top:18px}
+  .acc div{display:flex;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line);font-size:16px;font-weight:500}
+  .acc div:last-child{border-bottom:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+  .card.mini{padding:18px 18px;margin:0}
+  .mt{font-size:17px;font-weight:600}
+  .small-chips{margin:12px 0 6px;gap:6px}
+  .small-chips .chip{padding:5px 10px;font-size:13px}
+  .li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13.5px;margin-top:12px}
+  .li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li .v{font-weight:500;white-space:nowrap}
+  .thumb{width:52px;height:30px;border-radius:4px;flex:none}
+  .mbar{height:4px;background:#e5e5e5;border-radius:2px;margin-top:6px;overflow:hidden}
+  .mbar i{display:block;height:100%;background:#6c63ff}
+  .hl{background:#f3efff;border-radius:6px;padding:2px 6px;margin:-2px -6px}
+  @media (max-width:1100px){.grid3{grid-template-columns:1fr}}
+  /* annotations */
+  .ann .new{outline:2px dashed var(--new);outline-offset:6px}
+  .rtag{display:none;position:absolute;top:-11px;right:14px;background:var(--new);color:#fff;font-size:11px;font-weight:600;border-radius:4px;padding:2px 7px;z-index:2}
+  .ann .rtag{display:block}
+  .relwrap{position:relative}
+  .ann .exist-tag{display:block}
+  .exist-tag{display:none;position:absolute;top:-11px;right:14px;background:#606060;color:#fff;font-size:11px;font-weight:600;border-radius:4px;padding:2px 7px}
+  .hidden-note{display:none;border:2px dashed var(--new);border-radius:14px;padding:18px 22px;color:var(--new);font-weight:500;margin-bottom:18px}
+  .ann .hidden-note.show{display:block}
+  /* insights view */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{padding:7px 13px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:500}
+  .chip.on{background:#0f0f0f;color:#fff}
+  .entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+  .big{font-size:30px;font-weight:600}
+  .view{display:none} .view.on{display:block}
+  @media (max-width:900px){nav{display:none} .tiles{grid-template-columns:1fr} main{padding:20px}}
+</style>
+</head>
+<body>
+
+<div class="proto">
+  <span><b>Concept prototype</b> <span class="note">· Not affiliated with or endorsed by YouTube · Illustrative data</span></span>
+  <span>Screen:
+    <span class="seg" id="viewSeg">
+      <button data-v="earn" class="on">Earn tab</button>
+      <button data-v="insights">Insights → Revenue</button>
+    </span>
+  </span>
+  <span>Channel state:
+    <span class="seg" id="stateSeg">
+      <button data-s="track">On track</button>
+      <button data-s="risk" class="on">At risk</button>
+      <button data-s="below">Below threshold</button>
+      <button data-s="none">No Shorts revenue</button>
+    </span>
+  </span>
+  <label><input type="checkbox" id="volatile"> Volatile daily views</label>
+  <label><input type="checkbox" id="ann" checked> Show annotations</label>
+</div>
+
+<div class="top">
+  <div class="icon-btn" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#0f0f0f" stroke-width="2"/></svg></div>
+  <div class="wordmark">Studio <span class="pill-concept">CONCEPT</span></div>
+  <div class="sp"></div>
+  <div class="icon-btn" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="#0f0f0f" stroke-width="2" fill="none"/><path d="M15.5 15.5L21 21" stroke="#0f0f0f" stroke-width="2"/></svg></div>
+  <div class="icon-btn" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#0f0f0f" stroke-width="2" fill="none"/><text x="12" y="16.5" font-size="12" text-anchor="middle" font-weight="700">?</text></svg></div>
+  <div class="icon-btn" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4l2-2zM10 21h4" stroke="#0f0f0f" stroke-width="2" fill="none"/></svg></div>
+  <div class="chip-btn">✦ Ask Studio</div>
+  <div class="chip-btn">＋ Create</div>
+  <div class="avatar-sm">NG</div>
+</div>
+
+<div class="layout">
+  <nav>
+    <div class="chan"><div class="avatar-lg">NG</div><div class="t">Your channel</div><div class="n">Nova Gaming</div></div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Content</div>
+    <div class="nav-item" data-go="insights"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-5M12 17V7M16 17v-3"/></svg>Insights</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 15c3 0 6 2 6 5"/></svg>Community</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h10"/></svg>Subtitles</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><rect x="3" y="6" width="14" height="14" rx="2"/><circle cx="17" cy="7" r="3"/></svg>Content detection</div>
+    <div class="nav-item on" data-go="earn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#0f0f0f"/><text x="12" y="16.5" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">$</text></svg>Earn</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2"/></svg>Customization</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0f0f0f" stroke-width="1.8"><rect x="5" y="3" width="16" height="16" rx="2"/><circle cx="12" cy="13" r="2.5"/><path d="M14.5 13V6h3"/></svg>Audio library</div>
+  </nav>
+
+  <main id="main" class="ann">
+
+    <!-- ===================== EARN VIEW ===================== -->
+    <section class="view on" id="v-earn">
+      <h1>Earn on YouTube</h1>
+
+      <div class="card relwrap">
+        <span class="exist-tag">EXISTING STUDIO UI</span>
+        <div style="font-size:18px;font-weight:600;margin-bottom:4px">Eligibility</div>
+        <div class="muted">Showing data as of: <span class="asof"></span> <span class="info">i</span></div>
+        <div style="margin-top:16px">
+          <div class="bar"><i style="width:100%"></i></div>
+          <div class="row"><span>48,210 subscribers</span><span>1,000</span></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="bar"><i id="qbar"></i></div>
+          <div class="row"><span><span id="qlabel"></span> qualified Shorts views</span><span>10M</span></div>
+          <div class="muted small">last 90 days</div>
+        </div>
+      </div>
+
+      <div class="hidden-note" id="hiddenNote">Module hidden: this channel doesn't earn Shorts revenue, so it doesn't see the Shorts earnings eligibility module or banner.</div>
+
+      <div class="banner new relwrap" id="banner">
+        <span class="rtag">NEW · Banner</span>
+        <span class="info" style="margin:0">i</span>
+        <span id="bannerText"></span>
+        <span style="flex:1"></span>
+        <a class="chip-btn" style="color:var(--text);text-decoration:none" href="https://blog.google/intl/en-mena/product-updates/connect-communicate/new-opportunities-to-earn-and-changes-to-the-youtube-partner-program/" target="_blank" rel="noopener">Learn more</a>
+      </div>
+
+      <!-- NEW MODULE -->
+      <div class="card module new" id="module">
+        <span class="rtag">NEW · Status summary</span>
+        <div class="head">
+          <h2>Shorts earnings eligibility</h2>
+          <span class="status" id="statusChip"><span class="dot"></span><span id="statusText"></span></span>
+          <span class="muted small">Data as of <span class="asof"></span></span>
+        </div>
+        <p class="summary" id="summary"></p>
+        <div class="muted small">Shorts ad and Premium revenue requires 10M qualified Shorts views in the last 90 days, starting Feb 1, 2027. Long-form earnings aren't affected.</div>
+
+        <!-- R2 -->
+        <div class="sec relwrap">
+          <span class="rtag" style="top:8px">Where you stand</span>
+          <h3>Where you stand: last 90 days</h3>
+          <div class="tiles">
+            <div class="tile">
+              <div class="lab">Displayed views</div>
+              <div class="num" id="tDisp"></div>
+              <div class="def">Every play or replay of your Shorts, including TV co-views. This is the number on your videos.</div>
+            </div>
+            <div class="tile">
+              <div class="lab">Engaged views</div>
+              <div class="num" id="tEng"></div>
+              <div class="def">Views that count toward your Shorts earnings. Your revenue is calculated from these.</div>
+            </div>
+            <div class="tile key">
+              <div class="lab">Qualified views <span class="tag">COUNTS TOWARD 10M</span></div>
+              <div class="num" id="tQual"></div>
+              <div class="def">Views that count toward Shorts revenue eligibility. This is the number that decides your status.</div>
+            </div>
+          </div>
+          <details>
+            <summary>Why didn't <span id="exclTotal"></span> views count toward eligibility?</summary>
+            <ul class="excl" id="exclList"></ul>
+            <div class="disclaimer">Categories only. Category wording pending trust &amp; safety review.</div>
+          </details>
+        </div>
+
+        <!-- R3 -->
+        <div class="sec relwrap">
+          <span class="rtag" style="top:8px">Projection</span>
+          <h3>Projection</h3>
+          <p class="proj-line" id="projLine"></p>
+          <div class="chart-wrap">
+            <svg id="chart" viewBox="0 0 900 230" width="100%" role="img" aria-label="Qualified Shorts views over the last 90 days with projection"></svg>
+            <div class="legend"><span>Qualified views, rolling 90 days</span><span class="l2" id="legProj">Projection at current pace</span><span class="l3">10M threshold</span></div>
+          </div>
+          <div class="disclaimer">Estimate based on a straight-line trend of your last 90 days. Your actual views may differ. Not a guarantee of eligibility. [Final wording pending legal review]</div>
+        </div>
+
+        <!-- R4 -->
+        <div class="sec relwrap">
+          <span class="rtag" style="top:8px">What it's worth</span>
+          <h3>What it's worth</h3>
+          <div class="worth">
+            <div>
+              <div class="muted small" id="worthLabel" style="margin-bottom:8px"></div>
+              <div class="range" id="range" style="margin-bottom:8px"></div>
+              <div class="muted small">Based on your revenue per 1,000 engaged views over the last 90 days.</div>
+            </div>
+          </div>
+          <div style="margin-top:20px"><a data-go="insights">See Shorts Feed ads revenue in Insights →</a></div>
+          <div class="disclaimer">Estimated range, not a guarantee of earnings. [Final wording pending legal review]</div>
+        </div>
+
+        <!-- R5 -->
+        <div class="sec relwrap">
+          <span class="rtag" style="top:8px">What to do next</span>
+          <div id="nextOpen">
+            <h3 id="nextTitle"></h3>
+            <div class="opps" id="opps"></div>
+            <div class="rule">Ranked by your eligibility, then your content category (Gaming) and audience location (US).</div>
+          </div>
+          <details id="nextCollapsed">
+            <summary>Other ways to earn (4)</summary>
+            <div class="opps" id="oppsCollapsed" style="margin-top:12px"></div>
+          </details>
+        </div>
+      </div>
+
+      <div class="acc relwrap">
+        <span class="exist-tag">EXISTING STUDIO UI</span>
+        <div>Watch Page Ads <span>⌄</span></div>
+        <div>Shorts Feed Ads <span>⌄</span></div>
+        <div>Memberships <span>⌄</span></div>
+        <div>Supers <span>⌄</span></div>
+        <div>Shopping <span>⌄</span></div>
+      </div>
+    </section>
+
+    <!-- ===================== INSIGHTS VIEW ===================== -->
+    <section class="view" id="v-insights">
+      <h1>← Revenue</h1>
+      <div class="chips">
+        <span class="chip">All</span><span class="chip">Watch Page ads</span><span class="chip on">Shorts Feed ads</span><span class="chip">Memberships</span><span class="chip">Supers &amp; gifts</span><span class="chip">Affiliate program</span><span class="chip">Connected stores</span>
+      </div>
+
+      <div class="entry new relwrap" id="entry">
+        <span class="rtag">NEW · Entry point</span>
+        <span style="font-weight:500">Shorts earnings eligibility</span>
+        <span class="status" id="entryChip"><span class="dot"></span><span id="entryText"></span></span>
+        <span class="muted small" id="entryDetail"></span>
+        <span style="flex:1"></span>
+        <a data-go="earn" data-scroll="1">View status →</a>
+      </div>
+      <div class="hidden-note" id="hiddenNote2">Entry point hidden: this channel doesn't earn Shorts revenue.</div>
+
+      <div class="row" style="margin-bottom:14px;align-items:center">
+        <div style="font-size:20px;font-weight:600">Key metrics</div>
+        <div class="chips" style="margin:0"><span class="chip">7 days</span><span class="chip">28 days</span><span class="chip on">90 days</span><span class="chip">More ⌄</span></div>
+      </div>
+      <div class="card relwrap">
+        <span class="exist-tag">EXISTING STUDIO UI</span>
+        <div style="font-weight:600;margin-bottom:6px">Estimated revenue · Shorts Feed ads</div>
+        <div class="big" id="insRev"></div>
+        <div class="muted small" id="insNote" style="margin-top:4px"></div>
+        <svg id="insChart" viewBox="0 0 900 150" width="100%" style="margin-top:10px"></svg>
+      </div>
+      <div class="grid3 relwrap">
+        <span class="exist-tag">EXISTING STUDIO UI</span>
+        <div class="card mini">
+          <div class="mt">Top earning</div><div class="muted small">Last 90 days</div>
+          <div class="chips small-chips"><span class="chip on">All</span><span class="chip">Videos</span><span class="chip">Shorts</span><span class="chip">Live</span></div>
+          <div id="topList"></div>
+        </div>
+        <div class="card mini">
+          <div class="mt">Monthly revenue</div><div class="muted small">All sources</div>
+          <div id="monthList" style="margin-top:14px"></div>
+        </div>
+        <div class="card mini">
+          <div class="mt">Ways of earning</div><div class="muted small">Last 90 days</div>
+          <div class="chips small-chips"><span class="chip on">All</span><span class="chip">Videos</span><span class="chip">Shorts</span><span class="chip">Live</span></div>
+          <div id="waysList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const S = {
+  track:{text:"On track", cls:"s-track", disp:22.6, eng:15.9, qual:14.2,
+    summary:"You're above 10M qualified Shorts views and on pace to stay there.",
+    start:12.8, end:14.2, slope:0.016, worthLabel:"Estimated Shorts Feed ads revenue, last 90 days", range:[3900,4700]},
+  risk:{text:"At risk", cls:"s-risk", disp:17.8, eng:12.1, qual:10.6,
+    summary:"You're above 10M qualified Shorts views today, but at your current pace you'll drop below around <strong>{D}</strong>.",
+    start:12.4, end:10.6, slope:-0.022, worthLabel:"Estimated Shorts Feed ads revenue, last 90 days", range:[2600,3200]},
+  below:{text:"Below threshold", cls:"s-below", disp:15.1, eng:10.2, qual:8.9,
+    summary:"Your Shorts ad and Premium revenue is paused because you're below 10M qualified Shorts views. Your long-form earnings and Partner Program membership aren't affected, and Shorts revenue resumes automatically when you're back above 10M.",
+    start:11.2, end:8.9, slope:0.024, worthLabel:"Paused Shorts Feed ads revenue: at your past rate, 90 days would be worth", range:[2100,2700]}
+};
+const ASOF_BY = {track:"2027-01-14", risk:"2027-01-14", below:"2027-02-20", none:"2027-01-14"};
+let ASOF = "Jan 14, 2027";
+const dfmt = d => d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const addDays = (iso,n) => { const d=new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d; };
+function crossDay(s){ for(let j=1;j<=120;j++){ const a=s.end+s.slope*(j-1), b=s.end+s.slope*j; if((a-10)*(b-10)<=0) return j; } return -1; }
+function projDate(){ return dfmt(addDays(ASOF_BY[state], crossDay(S[state]))); }
+let state = "risk", view = "earn";
+
+const fmt = n => (n>=1 ? n.toFixed(1)+"M" : Math.round(n*1000)+"K");
+const usd = n => "US$" + n.toLocaleString("en-US");
+
+function series(s, volatile){
+  // 90 days history of rolling-90 qualified views (in M), plus 60-day projection
+  const hist=[]; let seed=7;
+  const rnd=()=>{seed=(seed*9301+49297)%233280; return seed/233280-0.5;};
+  for(let i=0;i<90;i++){
+    let t=i/89, v;
+    if(state==="below"){ // decline then slight recovery
+      v = i<70 ? s.start + (8.6-s.start)*(i/69) : 8.6 + (s.end-8.6)*((i-70)/19);
+    } else v = s.start + (s.end-s.start)*t;
+    v += rnd()*(volatile?1.6:0.12);
+    hist.push(v);
+  }
+  hist[89]=s.end;
+  const proj=[]; for(let j=0;j<=60;j++) proj.push(s.end + s.slope*j);
+  return {hist, proj};
+}
+
+function drawChart(){
+  const s=S[state]; const vol=document.getElementById("volatile").checked;
+  const {hist, proj} = series(s, vol);
+  const W=900,H=230,L=46,R=10,T=12,B=30, days=150;
+  const all=hist.concat(vol?[]:proj).concat([10]);
+  const lo=Math.floor(Math.min(...all)-0.6), hi=Math.ceil(Math.max(...all)+0.6);
+  const x=d=>L+(W-L-R)*d/(days-1), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let g="";
+  for(let v=lo; v<=hi; v++){ if((hi-lo)>6 && v%2) continue;
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${L-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#606060">${v}M</text>`;}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(10)}" y2="${y(10)}" stroke="#b3261e" stroke-width="1.5"/>`;
+  g+=`<line x1="${x(89)}" x2="${x(89)}" y1="${T}" y2="${H-B}" stroke="#bbb" stroke-dasharray="2 3"/>`;
+  g+=`<text x="${x(89)}" y="${H-10}" font-size="11" text-anchor="middle" fill="#606060">Today (${ASOF})</text>`;
+  g+=`<text x="${L}" y="${H-10}" font-size="11" fill="#606060">${dfmt(addDays(ASOF_BY[state],-89))}</text>`;
+  g+=`<text x="${W-R}" y="${H-10}" font-size="11" text-anchor="end" fill="#606060">${dfmt(addDays(ASOF_BY[state],60))}</text>`;
+  g+=`<polyline fill="none" stroke="#0f0f0f" stroke-width="2.2" points="${hist.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+  if(!vol){
+    g+=`<polyline fill="none" stroke="#0f0f0f" stroke-width="2" stroke-dasharray="6 5" points="${proj.map((v,j)=>x(89+j)+","+y(v)).join(" ")}"/>`;
+    const cross = proj.findIndex((v,j)=> j>0 && ((proj[j-1]-10)*(v-10)<=0));
+    if(state!=="track" && cross>0){
+      g+=`<circle cx="${x(89+cross)}" cy="${y(10)}" r="5" fill="#b3261e"/>`;
+    }
+  }
+  document.getElementById("chart").innerHTML=g;
+  document.getElementById("legProj").style.display = vol? "none":"";
+}
+
+function render(){
+  const main=document.getElementById("main");
+  const none = state==="none";
+  document.getElementById("module").style.display = none?"none":"";
+  const bannerEnd = addDays("2027-02-01", 90); // auto-dismiss 90 days after Feb 1
+  document.getElementById("banner").style.display = (none || addDays(ASOF_BY[state],0) > bannerEnd) ? "none" : "flex";
+  document.getElementById("bannerText").textContent = state==="below"
+     ? "Shorts earnings eligibility changed on February 1, 2027. Your status and options are below."
+     : "Changes are coming to Shorts earnings eligibility on February 1, 2027. See where you stand below.";
+  document.getElementById("entry").style.display = none?"none":"";
+  document.getElementById("hiddenNote").classList.toggle("show", none);
+  document.getElementById("hiddenNote2").classList.toggle("show", none);
+  ASOF = dfmt(addDays(ASOF_BY[state],0)); document.querySelectorAll(".asof").forEach(e=>e.textContent=ASOF);
+
+  const s = none ? {qual:0.4} : S[state];
+  document.getElementById("qlabel").textContent = none ? "412K" : s.qual.toFixed(1)+"M";
+  document.getElementById("qbar").style.width = Math.min(100, (none?0.412:s.qual)/10*100)+"%";
+  if(none){ drawSafeInsights(); return; }
+
+  const vol=document.getElementById("volatile").checked;
+  const chip=document.getElementById("statusChip"); chip.className="status "+s.cls;
+  document.getElementById("statusText").textContent=s.text;
+  document.getElementById("summary").innerHTML = (vol && state!=="below")
+     ? (state==="risk" ? "You're above 10M qualified Shorts views today, but your views are trending down. Your daily views have varied too much to project a date." : s.summary)
+     : s.summary.replace("{D}", projDate());
+  document.getElementById("tDisp").textContent=fmt(s.disp);
+  document.getElementById("tEng").textContent=fmt(s.eng);
+  document.getElementById("tQual").textContent=fmt(s.qual);
+  const ex = s.disp - s.qual;
+  document.getElementById("exclTotal").textContent=fmt(ex);
+  const parts=[["Repeat replays by the same viewer",0.55],["Invalid or automated traffic",0.15],["Views on content not eligible for monetization",0.12],["TV co-views and other views that don't count toward eligibility",0.18]];
+  document.getElementById("exclList").innerHTML = parts.map(p=>`<li><span>${p[0]}</span><span>${fmt(ex*p[1])}</span></li>`).join("");
+
+  let pl;
+  if(vol) pl = "Your daily views have varied too much to project a date. Check back as more data comes in.";
+  else if(state==="track") pl = "<strong>Not projected to drop below 10M</strong> in the next 60 days at your current pace.";
+  else if(state==="risk") pl = "Projected to drop below 10M around <strong>"+projDate()+"</strong> at your current pace.";
+  else pl = "Projected to cross back above 10M around <strong>"+projDate()+"</strong> at your current pace.";
+  document.getElementById("projLine").innerHTML = pl;
+  drawChart();
+
+  document.getElementById("worthLabel").textContent=s.worthLabel;
+  document.getElementById("range").textContent = usd(s.range[0])+" – "+usd(s.range[1]);
+
+  const opps=[
+    {t:"Brand deal incentive", e:true, d:"Production credits toward a brand deal through Creator Partnerships, for creators below or near the Shorts threshold.", c:"Opt in"},
+    {t:"Affiliate campaign: gaming accessories", e:true, d:"Boosted commission plus a bonus when you tag participating products in Shorts or videos. Ends Feb 28, 2027.", c:"View campaign"},
+    {t:"Matched brand products", e:true, d:"6 products matched to your Gaming content and US audience.", c:"See products"},
+    {t:"Trend boosts", e:false, d:"Earnings boosts for starting and growing trends. Eligibility data isn't available yet.", c:"Check eligibility"}
+  ];
+  const html = (secondary)=>opps.map((o,i)=>`<div class="opp"><div class="rank">${i+1}</div><div class="body"><div class="t">${o.t}${o.e?'<span class="elig">You\'re eligible</span>':'<span class="elig unk">Eligibility unknown</span>'}</div><div class="d">${o.d}</div></div><button class="cta ${secondary||!o.e?'sec2':''}">${o.c}</button></div>`).join("");
+  const open = state!=="track";
+  document.getElementById("nextOpen").style.display = open?"":"none";
+  document.getElementById("nextCollapsed").style.display = open?"none":"";
+  document.getElementById("nextTitle").textContent = state==="below" ? "Ways to earn while Shorts revenue is paused" : "Ways to earn before "+projDate().replace(/, \d{4}$/,"");
+  document.getElementById("opps").innerHTML = html(false);
+  document.getElementById("oppsCollapsed").innerHTML = html(true);
+
+  const ec=document.getElementById("entryChip"); ec.className="status "+s.cls;
+  document.getElementById("entryText").textContent=s.text;
+  document.getElementById("entryDetail").textContent = s.qual.toFixed(1)+"M of 10M qualified Shorts views · last 90 days · as of "+ASOF;
+  renderInsights();
+}
+const INS = {
+  track:{shorts:4310, note:"Within your estimated range of US$3,900 – US$4,700 on the Earn tab.",
+    ways:[["Watch Page ads",6850],["Shorts Feed ads",4310],["Memberships",1120],["Supers & gifts",640],["Affiliate program",410]],
+    months:[["January (ongoing)",2050],["December",4520],["November",4390],["October",4210],["September",3980],["August",3700]]},
+  risk:{shorts:2870, note:"Within your estimated range of US$2,600 – US$3,200 on the Earn tab.",
+    ways:[["Watch Page ads",5920],["Shorts Feed ads",2870],["Memberships",980],["Supers & gifts",560],["Affiliate program",340]],
+    months:[["January (ongoing)",1520],["December",3780],["November",3640],["October",3910],["September",3450],["August",3300]]},
+  below:{shorts:1890, note:"Earned before Shorts Feed ads revenue paused on Feb 1. At your past rate, the full 90 days would have been US$2,100 – US$2,700, as shown on the Earn tab.",
+    ways:[["Watch Page ads",5610],["Shorts Feed ads",1890],["Memberships",1010],["Supers & gifts",590],["Affiliate program",520]],
+    months:[["February (ongoing)",1710],["January",3420],["December",3560],["November",3600],["October",3700],["September",3500]]}
+};
+const TOP=[["I Beat Every Boss Blindfolded",1180,"#ff7043,#ffca28"],["Ranking Every Speedrun Glitch",940,"#5c6bc0,#26c6da"],["This Shortcut Saves 10 Minutes #shorts",610,"#66bb6a,#d4e157"],["Building the Ultimate Base",540,"#ab47bc,#ec407a"],["Why This Patch Broke Everything",470,"#8d6e63,#ffa726"]];
+function renderInsights(){
+  if(state==="none") return;
+  const d=INS[state];
+  document.getElementById("insRev").textContent=usd(d.shorts);
+  document.getElementById("insNote").textContent=d.note;
+  let seed=3; const r=()=>{seed=(seed*9301+49297)%233280; return seed/233280-0.5;};
+  const pts=[];
+  for(let i=0;i<90;i++){
+    const per = state==="below" ? d.shorts/71 : d.shorts/90;
+    const trend = state==="risk" ? (1.15-0.3*i/89) : 1;
+    pts.push((state==="below" && i>=71) ? 0 : per*(1+r()*0.5)*trend);
+  }
+  const mx=Math.max(...pts)*1.15, x=i=>10+880*i/89, y=v=>130-110*v/mx;
+  let g=`<line x1="10" x2="890" y1="130" y2="130" stroke="#e5e5e5"/>`;
+  if(state==="below") g+=`<line x1="${x(71)}" x2="${x(71)}" y1="10" y2="130" stroke="#b3261e" stroke-dasharray="3 3"/><text x="${x(71)-6}" y="22" font-size="11" text-anchor="end" fill="#b3261e">Feb 1: paused</text>`;
+  g+=`<polyline fill="none" stroke="#6c63ff" stroke-width="2.2" points="${pts.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+  g+=`<text x="10" y="147" font-size="11" fill="#606060">${dfmt(addDays(ASOF_BY[state],-89))}</text><text x="890" y="147" font-size="11" text-anchor="end" fill="#606060">${dfmt(addDays(ASOF_BY[state],0))}</text>`;
+  document.getElementById("insChart").innerHTML=g;
+  const mxw=Math.max(...d.ways.map(w=>w[1])), mxm=Math.max(...d.months.map(m=>m[1]));
+  document.getElementById("waysList").innerHTML=d.ways.map(w=>`<div class="li"><span class="nm ${w[0]==="Shorts Feed ads"?"hl":""}">${w[0]}</span><span class="v">${usd(w[1])}</span></div><div class="mbar"><i style="width:${w[1]/mxw*100}%"></i></div>`).join("");
+  document.getElementById("monthList").innerHTML=d.months.map(m=>`<div class="li"><span class="nm">${m[0]}</span><span class="v">${usd(m[1])}</span></div><div class="mbar"><i style="width:${m[1]/mxm*100}%"></i></div>`).join("");
+  const f = state==="below"?0.85: state==="risk"?0.9:1;
+  document.getElementById("topList").innerHTML=TOP.map(t=>`<div class="li"><span class="thumb" style="background:linear-gradient(135deg,${t[2]})"></span><span class="nm" style="flex:1">${t[0]}</span><span class="v">${usd(Math.round(t[1]*f))}</span></div>`).join("");
+}
+
+function drawSafeInsights(){ document.getElementById("insRev").textContent="US$0"; document.getElementById("insNote").textContent="This channel does not earn Shorts Feed ads revenue."; ["insChart","topList","monthList","waysList"].forEach(id=>document.getElementById(id).innerHTML=""); }
+
+function setView(v, scroll){
+  view=v;
+  document.getElementById("v-earn").classList.toggle("on", v==="earn");
+  document.getElementById("v-insights").classList.toggle("on", v==="insights");
+  document.querySelectorAll("#viewSeg button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  document.querySelectorAll(".nav-item[data-go]").forEach(n=>n.classList.toggle("on", n.dataset.go===v));
+  if(scroll && v==="earn"){ setTimeout(()=>document.getElementById("module").scrollIntoView({behavior:"smooth",block:"start"}),50); }
+  else window.scrollTo({top:0});
+}
+document.querySelectorAll("#stateSeg button").forEach(b=>b.onclick=()=>{
+  state=b.dataset.s; document.querySelectorAll("#stateSeg button").forEach(x=>x.classList.toggle("on",x===b)); render();});
+document.querySelectorAll("#viewSeg button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.addEventListener("click", e=>{ const a=e.target.closest("[data-go]"); if(a && !a.closest("#viewSeg")) setView(a.dataset.go, a.dataset.scroll); });
+document.getElementById("volatile").onchange=render;
+document.getElementById("ann").onchange=e=>document.getElementById("main").classList.toggle("ann", e.target.checked);
+render();
+</script>
+</body>
+</html>
