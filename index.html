@@ -91,7 +91,6 @@
   a:hover{text-decoration:underline}
   .opps{display:grid;gap:10px}
   .opp{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .opp.locked{background:#fafafa;border-style:dashed}
   .opp .rank{width:24px;height:24px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}
   .opp .body{flex:1}
   .opp .t{font-weight:600;margin-bottom:3px}
@@ -161,7 +160,6 @@
       <button data-s="risk" class="on">At risk</button>
       <button data-s="prebelow">Below, before Feb 1</button>
       <button data-s="below">Below threshold</button>
-      <button data-s="small">Below 3M</button>
       <button data-s="none">No Shorts revenue</button>
     </span>
   </span>
@@ -383,13 +381,9 @@ const S = {
     start:11.2, end:8.9, dip:8.6, slope:0.024, worthLabel:"Paused since Feb 1. At your past rate, that's about", range:[2500,3050]},
   prebelow:{text:"Below threshold", cls:"s-below", disp:13.6, eng:9.3, qual:8.1,
     summary:"You're below 10M qualified Shorts views. You're still earning from Shorts today, but starting <strong>Feb 1, 2027</strong>, your Shorts ad and Premium revenue will pause until you're back above 10M. Your long-form earnings aren't affected.",
-    start:10.9, end:8.1, dip:7.4, slope:0.035, worthLabel:"Starting Feb 1, you'd pause about", range:[2200,2700]},
-  small:{text:"Below threshold", cls:"s-below", disp:4.6, eng:2.9, qual:2.4,
-    summary:"Your Shorts ad and Premium revenue is paused because you're below 10M qualified Shorts views. Your long-form earnings and Partner Program membership aren't affected, and Shorts revenue resumes automatically when you're back above 10M.",
-    start:3.1, end:2.4, slope:-0.003, worthLabel:"Paused since Feb 1. At your past rate, that's about", range:[600,750]}
+    start:10.9, end:8.1, dip:7.4, slope:0.035, worthLabel:"Starting Feb 1, you'd pause about", range:[2200,2700]}
 };
-const ASOF_BY = {track:"2027-01-14", risk:"2027-01-14", prebelow:"2027-01-14", below:"2027-02-20", small:"2027-02-20", none:"2027-01-14"};
-const BRAND_CUTOFF = 3; // M qualified Shorts views; placeholder pending Creator Partnerships confirmation
+const ASOF_BY = {track:"2027-01-14", risk:"2027-01-14", prebelow:"2027-01-14", below:"2027-02-20", none:"2027-01-14"};
 let ASOF = "Jan 14, 2027";
 const dfmt = d => d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
 const addDays = (iso,n) => { const d=new Date(iso+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d; };
@@ -473,7 +467,7 @@ function render(){
   if(state==="risk") rule = vol
      ? "Status rule: your views vary too much to project a date, so status is based on trend and distance. You're trending down and within 15% of 10M."
      : "Status rule: projected to drop below 10M within 30 days.";
-  if(state==="below" || state==="small") rule = "Status rule: fewer than 10M qualified Shorts views in the last 90 days.";
+  if(state==="below") rule = "Status rule: fewer than 10M qualified Shorts views in the last 90 days.";
   if(state==="prebelow") rule = "Status rule: fewer than 10M qualified Shorts views in the last 90 days. Shorts revenue pauses starting Feb 1.";
   if(vol && state==="risk") sum = "You're above 10M qualified Shorts views today, but you're trending down and within 15% of the threshold. Your daily views vary too much to project a date.";
   if(vol && state==="track") sum = "You're well above 10M qualified Shorts views. Your daily views vary too much to project a date, so check back as more data comes in.";
@@ -508,17 +502,13 @@ function render(){
     {t:"Matched brand products", e:true, d:"6 products matched to your Gaming content and US audience.", c:"See products"},
     {t:"Trend boosts", e:false, d:"Earnings boosts for starting and growing trends. Eligibility data isn't available yet.", c:"Check eligibility"}
   ];
-  const smallCh = s.qual < BRAND_CUTOFF;
-  const opps = smallCh ? allOpps.filter(o=>o.t!=="Brand deal incentive") : allOpps;
-  if(smallCh){
-    opps[0] = {...opps[0], t:"Affiliate campaign: gaming accessories", d:"Boosted commission plus a bonus when you tag participating products in Shorts or videos. Open to channels of any size. Ends Feb 28, 2027."};
-  }
+  const opps = allOpps;
   const html = (secondary)=>opps.map((o,i)=>`<div class="opp"><div class="rank">${i+1}</div><div class="body"><div class="t">${o.t}${o.e?'<span class="elig">You\'re eligible</span>':'<span class="elig unk">Eligibility unknown</span>'}</div><div class="d">${o.d}</div></div><button class="cta ${secondary||!o.e?'sec2':''}">${o.c}</button></div>`).join("");
   const open = state!=="track";
   document.getElementById("nextOpen").style.display = open?"":"none";
   document.getElementById("nextCollapsed").style.display = open?"none":"";
-  document.getElementById("nextTitle").textContent = (state==="below"||state==="small") ? "Ways to earn while Shorts revenue is paused" : state==="prebelow" ? "Set up other earnings before Feb 1" : (vol ? "Ways to earn beyond Shorts ads" : "Ways to earn before "+projDate().replace(/, \d{4}$/,""));
-  document.getElementById("opps").innerHTML = html(false) + (smallCh ? `<div class="opp locked"><div class="rank">–</div><div class="body"><div class="t">Brand deals and Creator Partnerships <span class="elig unk">Not available yet</span></div><div class="d">Available to channels with ${BRAND_CUTOFF}M+ qualified Shorts views in the last 90 days. You have ${s.qual.toFixed(1)}M. [Cutoff to confirm with the Creator Partnerships team]</div></div></div>` : "");
+  document.getElementById("nextTitle").textContent = state==="below" ? "Ways to earn while Shorts revenue is paused" : state==="prebelow" ? "Set up other earnings before Feb 1" : (vol ? "Ways to earn beyond Shorts ads" : "Ways to earn before "+projDate().replace(/, \d{4}$/,""));
+  document.getElementById("opps").innerHTML = html(false);
   document.getElementById("oppsCollapsed").innerHTML = html(true);
 
   const ec=document.getElementById("entryChip"); ec.className="status "+s.cls;
@@ -538,10 +528,7 @@ const INS = {
     months:[["February (ongoing)",1710],["January",3420],["December",3560],["November",3600],["October",3700],["September",3500]], paused:true},
   prebelow:{shorts:2150, note:"Plus $310 from YouTube Premium on Shorts. Together ($2,460), this is what the Earn tab's range of $2,200 – $2,700 per 90 days is based on: what you'd pause starting Feb 1.",
     ways:[["Watch Page ads",5480],["Shorts Feed ads",2150],["YouTube Premium (Shorts)",310],["Memberships",940],["Supers & gifts",530],["Affiliate program",290]],
-    months:[["January (ongoing)",1310],["December",3420],["November",3310],["October",3580],["September",3240],["August",3100]]},
-  small:{shorts:460, note:"Earned before Shorts revenue paused on Feb 1, plus $60 from YouTube Premium on Shorts. At that rate, the Earn tab shows about $600 – $750 paused per 90 days.",
-    ways:[["Watch Page ads",1240],["Shorts Feed ads",460],["YouTube Premium (Shorts)",60],["Memberships",180],["Supers & gifts",95],["Affiliate program",70]],
-    months:[["February (ongoing)",420],["January",780],["December",820],["November",760],["October",810],["September",740]], paused:true}
+    months:[["January (ongoing)",1310],["December",3420],["November",3310],["October",3580],["September",3240],["August",3100]]}
 };
 const TOP=[["I Beat Every Boss Blindfolded",1180,"#ff7043,#ffca28"],["Ranking Every Speedrun Glitch",940,"#5c6bc0,#26c6da"],["This Shortcut Saves 10 Minutes #shorts",610,"#66bb6a,#d4e157"],["Building the Ultimate Base",540,"#ab47bc,#ec407a"],["Why This Patch Broke Everything",470,"#8d6e63,#ffa726"]];
 function renderInsights(){
@@ -565,7 +552,7 @@ function renderInsights(){
   const mxw=Math.max(...d.ways.map(w=>w[1])), mxm=Math.max(...d.months.map(m=>m[1]));
   document.getElementById("waysList").innerHTML=d.ways.map(w=>`<div class="li"><span class="nm ${w[0]==="Shorts Feed ads"||w[0]==="YouTube Premium (Shorts)"?"hl":""}">${w[0]}</span><span class="v">${usd(w[1])}</span></div><div class="mbar"><i style="width:${w[1]/mxw*100}%"></i></div>`).join("");
   document.getElementById("monthList").innerHTML=d.months.map(m=>`<div class="li"><span class="nm">${m[0]}</span><span class="v">${usd(m[1])}</span></div><div class="mbar"><i style="width:${m[1]/mxm*100}%"></i></div>`).join("");
-  const f = {track:1, risk:0.9, prebelow:0.75, below:0.85, small:0.2}[state];
+  const f = {track:1, risk:0.9, prebelow:0.75, below:0.85}[state];
   document.getElementById("topList").innerHTML=TOP.map(t=>`<div class="li"><span class="thumb" style="background:linear-gradient(135deg,${t[2]})"></span><span class="nm" style="flex:1">${t[0]}</span><span class="v">${usd(Math.round(t[1]*f))}</span></div>`).join("");
 }
 
